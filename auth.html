@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Entrar — FeiraFácil</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#1f5c3a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FeiraFácil" />
+    <link rel="icon" type="image/png" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+  </head>
+  <body>
+    <div class="auth card">
+      <div class="brand" style="color: var(--primary)">🧺 FeiraFácil</div>
+      <h2 id="ttl">Entrar</h2>
+      <form id="authForm">
+        <label for="em">E-mail</label
+        ><input id="em" type="email" autocomplete="email" required /><label
+          for="pw"
+          >Senha</label
+        ><input
+          id="pw"
+          type="password"
+          minlength="6"
+          autocomplete="current-password"
+          required
+        />
+        <p class="err" id="err" role="alert"></p>
+        <button type="submit" class="btn inc full" id="go">Entrar</button>
+      </form>
+      <p class="muted" style="text-align: center">
+        <a href="#" id="sw">Não tem conta? Cadastre-se</a>
+      </p>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let signup = false;
+      db.auth.getSession().then(({ data, error }) => {
+        if (error) console.error(error);
+        if (data?.session) location.href = "dashboard.html";
+      });
+      $("sw").onclick = (e) => {
+        e.preventDefault();
+        signup = !signup;
+        $("ttl").textContent = $("go").textContent = signup
+          ? "Criar conta"
+          : "Entrar";
+        $("sw").textContent = signup
+          ? "Já tem conta? Entrar"
+          : "Não tem conta? Cadastre-se";
+        $("err").textContent = "";
+        $("pw").autocomplete = signup ? "new-password" : "current-password";
+      };
+      $("authForm").onsubmit = async (e) => {
+        e.preventDefault();
+        $("err").textContent = "";
+        $("go").disabled = true;
+        try {
+          const credentials = {
+            email: $("em").value.trim(),
+            password: $("pw").value,
+          };
+          const { data, error } = signup
+            ? await db.auth.signUp(credentials)
+            : await db.auth.signInWithPassword(credentials);
+          if (error) {
+            const m = error.message.toLowerCase();
+            $("err").textContent = m.includes("invalid")
+              ? "E-mail ou senha incorretos."
+              : m.includes("weak") || m.includes("pwned")
+                ? "Senha muito fácil de adivinhar. Escolha outra."
+                : m.includes("registered")
+                  ? "Este e-mail já tem conta. Entre."
+                  : "Não foi possível autenticar: " + error.message;
+            return;
+          }
+          if (data.session) location.href = "dashboard.html";
+          else if (signup)
+            $("err").textContent =
+              "Cadastro realizado. Verifique seu e-mail para confirmar a conta, se solicitado.";
+        } catch (err) {
+          $("err").textContent = "Erro de conexão. Tente novamente.";
+          console.error(err);
+        } finally {
+          $("go").disabled = false;
+        }
+      };
+    </script>
+    <script>
+      if ("serviceWorker" in navigator)
+        window.addEventListener("load", () =>
+          navigator.serviceWorker.register("sw.js").catch(console.error),
+        );
+    </script>
+  </body>
+</html>

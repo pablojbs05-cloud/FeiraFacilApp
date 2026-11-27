@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Painel — FeiraFácil</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#1f5c3a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FeiraFácil" />
+    <link rel="icon" type="image/png" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script src="config.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <div class="top">
+          <div class="brand"><span>🧺</span> FeiraFácil</div>
+          <button class="btn ghost" id="out">Sair</button>
+        </div>
+        <p
+          id="hoje"
+          style="opacity: 0.8; text-transform: capitalize; margin-bottom: 0"
+        ></p>
+        <div class="big" style="font-size: 2.4rem" id="saldo">R$ 0,00</div>
+        <p style="opacity: 0.8; margin-top: 0">saldo de hoje</p>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="grid">
+        <div class="card">
+          <div class="muted">Receita do dia</div>
+          <div class="big ti" id="rec"></div>
+        </div>
+        <div class="card">
+          <div class="muted">Despesa do dia</div>
+          <div class="big te" id="des"></div>
+        </div>
+        <div class="card" id="metaCard" style="cursor: pointer">
+          <div class="muted">Meta do dia 🎯</div>
+          <div class="big" id="meta"></div>
+          <div class="bar"><div id="prog" style="width: 0"></div></div>
+          <div class="muted" id="falta"></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="btn on" data-t="tHoje">Vendas do dia</button
+        ><button class="btn" data-t="tSem">Caixa semanal</button
+        ><button class="btn" data-t="tAno">Vendas no ano</button>
+      </div>
+      <div class="card tab" id="tHoje"><ul id="lista"></ul></div>
+      <div class="card tab" id="tSem" hidden>
+        <p id="semRes"></p>
+        <canvas id="cSem" height="120"></canvas>
+      </div>
+      <div class="card tab" id="tAno" hidden>
+        <p id="anoRes"></p>
+        <canvas id="cAno" height="120"></canvas>
+      </div>
+    </main>
+    <div class="bottom">
+      <div class="wrap">
+        <button class="btn inc" id="bR">+ Receita</button
+        ><button class="btn exp" id="bD">− Despesa</button>
+      </div>
+    </div>
+
+    <dialog id="dTx">
+      <form id="fTx">
+        <h3 id="dTit"></h3>
+        <label>Valor (R$)</label
+        ><input
+          id="vAmt"
+          class="amt"
+          inputmode="decimal"
+          placeholder="0,00"
+          required
+        />
+        <label id="lDesc"></label><input id="vDesc" />
+        <div class="row">
+          <div>
+            <label>Pagamento</label
+            ><select id="vPay">
+              <option>dinheiro</option>
+              <option>pix</option>
+              <option>débito</option>
+              <option>crédito</option>
+              <option>fiado</option>
+            </select>
+          </div>
+          <div>
+            <label>Data e hora</label><input id="vWhen" type="datetime-local" />
+          </div>
+        </div>
+        <label id="lCat"></label><input id="vCat" />
+        <button class="btn full" id="sTx">Salvar</button
+        ><button type="button" class="btn ghost full" onclick="dTx.close()">
+          Cancelar
+        </button>
+      </form>
+    </dialog>
+
+    <dialog id="dMeta">
+      <form id="fMeta">
+        <h3>Meta de vendas de hoje</h3>
+        <input
+          id="vMeta"
+          class="amt"
+          inputmode="decimal"
+          placeholder="Ex.: 500"
+          required
+        />
+        <button class="btn sun full">Salvar meta</button
+        ><button type="button" class="btn ghost full" onclick="dMeta.close()">
+          Cancelar
+        </button>
+      </form>
+    </dialog>
+    <script src="app.js"></script>
+    <script>
+      if ("serviceWorker" in navigator)
+        window.addEventListener("load", () =>
+          navigator.serviceWorker.register("sw.js").catch(console.error),
+        );
+    </script>
+  </body>
+</html>
